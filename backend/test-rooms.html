@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Management - API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+        }
+        
+        .auth-section {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .auth-section h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .test-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .test-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .response {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .response.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .response.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-badge.occupied {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-badge.free {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .quick-login {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .quick-login button {
+            flex: 1;
+            padding: 8px;
+            font-size: 14px;
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #0d47a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏫 Room Management API Tester</h1>
+            <p>Test all classroom management endpoints</p>
+        </div>
+
+        <!-- AUTH SECTION -->
+        <div class="auth-section">
+            <h3>🔐 Step 1: Login First</h3>
+            <div class="form-group">
+                <label>Faculty ID</label>
+                <input type="text" id="auth_faculty_id" value="FAC001">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="auth_password" value="password123">
+            </div>
+            <button onclick="quickLogin()">🔑 Login & Get Token</button>
+            
+            <div class="quick-login">
+                <button onclick="loginAs('FAC001', 'password123')">Login as FAC001</button>
+                <button onclick="loginAs('ADMIN001', 'admin123')">Login as Admin</button>
+            </div>
+            
+            <div id="auth_response"></div>
+            <div id="token_display" style="display: none; margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+                <strong style="color: #28a745;">✅ Logged in as: <span id="user_name"></span></strong>
+                <p style="margin-top: 5px; font-size: 12px; color: #666;">Token automatically added to all requests below!</p>
+            </div>
+        </div>
+
+        <div class="test-grid">
+            <!-- GET ALL ROOMS -->
+            <div class="test-section">
+                <h2>📋 Get All Rooms</h2>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Fetch list of all available rooms</p>
+                <button onclick="getAllRooms()">Get All Rooms</button>
+                <div id="all_rooms_response"></div>
+            </div>
+
+            <!-- GET AVAILABLE ROOMS -->
+            <div class="test-section">
+                <h2>✅ Get Available Rooms</h2>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Find rooms that are currently free</p>
+                <button onclick="getAvailableRooms()">Get Available Rooms</button>
+                <div id="available_rooms_response"></div>
+            </div>
+
+            <!-- CHECK ROOM STATUS -->
+            <div class="test-section">
+                <h2>🔍 Check Room Status</h2>
+                <div class="form-group">
+                    <label>Room Number</label>
+                    <input type="text" id="check_room_number" value="401" placeholder="401">
+                </div>
+                <button onclick="checkRoomStatus()">Check Status</button>
+                <div id="check_status_response"></div>
+            </div>
+
+            <!-- OCCUPY ROOM -->
+            <div class="test-section">
+                <h2>🔒 Occupy Room</h2>
+                <div class="form-group">
+                    <label>Room Number</label>
+                    <input type="text" id="occupy_room_number" value="401" placeholder="401">
+                </div>
+                <div class="form-group">
+                    <label>End Time</label>
+                    <input type="datetime-local" id="occupy_end_time">
+                </div>
+                <div class="form-group">
+                    <label>Purpose</label>
+                    <select id="occupy_purpose">
+                        <option value="Class">Class</option>
+                        <option value="Placement Training">Placement Training</option>
+                        <option value="Seminar">Seminar</option>
+                        <option value="Lab Session">Lab Session</option>
+                        <option value="Meeting">Meeting</option>
+                    </select>
+                </div>
+                <button onclick="occupyRoom()">Mark as Occupied</button>
+                <div class="info-box">
+                    💡 Tip: Set end time 1-2 hours from now to test
+                </div>
+                <div id="occupy_response"></div>
+            </div>
+
+            <!-- RELEASE ROOM -->
+            <div class="test-section">
+                <h2>🔓 Release Room</h2>
+                <div class="form-group">
+                    <label>Room Number</label>
+                    <input type="text" id="release_room_number" value="401" placeholder="401">
+                </div>
+                <button onclick="releaseRoom()">Release Room</button>
+                <div class="info-box">
+                    💡 You can only release rooms you occupied
+                </div>
+                <div id="release_response"></div>
+            </div>
+
+            <!-- EXTEND OCCUPANCY -->
+            <div class="test-section">
+                <h2>⏰ Extend Occupancy</h2>
+                <div class="form-group">
+                    <label>Room Number</label>
+                    <input type="text" id="extend_room_number" value="401" placeholder="401">
+                </div>
+                <div class="form-group">
+                    <label>New End Time</label>
+                    <input type="datetime-local" id="extend_end_time">
+                </div>
+                <button onclick="extendOccupancy()">Extend Time</button>
+                <div id="extend_response"></div>
+            </div>
+
+            <!-- MY BOOKINGS -->
+            <div class="test-section">
+                <h2>📅 My Active Bookings</h2>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;">View rooms you're currently using</p>
+                <button onclick="getMyBookings()">Get My Bookings</button>
+                <div id="my_bookings_response"></div>
+            </div>
+
+            <!-- ROOM HISTORY -->
+            <div class="test-section">
+                <h2>📊 Room History (Admin)</h2>
+                <div class="form-group">
+                    <label>Room Number</label>
+                    <input type="text" id="history_room_number" value="401" placeholder="401">
+                </div>
+                <button onclick="getRoomHistory()">Get History</button>
+                <div class="info-box">
+                    💡 Admin/Placement Coordinator only
+                </div>
+                <div id="history_response"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let authToken = '';
+        let currentUser = null;
+
+        // Set default end times (1 hour from now)
+        window.onload = () => {
+            setDefaultTimes();
+        };
+
+        function setDefaultTimes() {
+            const now = new Date();
+            const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
+            const twoHoursLater = new Date(now.getTime() + 120 * 60 * 1000);
+            
+            document.getElementById('occupy_end_time').value = formatDateTimeLocal(oneHourLater);
+            document.getElementById('extend_end_time').value = formatDateTimeLocal(twoHoursLater);
+        }
+
+        function formatDateTimeLocal(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        function displayResponse(elementId, data, isSuccess) {
+            const element = document.getElementById(elementId);
+            element.className = 'response ' + (isSuccess ? 'success' : 'error');
+            element.textContent = JSON.stringify(data, null, 2);
+            element.style.display = 'block';
+        }
+
+        async function quickLogin() {
+            const faculty_id = document.getElementById('auth_faculty_id').value;
+            const password = document.getElementById('auth_password').value;
+            await loginAs(faculty_id, password);
+        }
+
+        async function loginAs(faculty_id, password) {
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ faculty_id, password })
+                });
+
+                const result = await response.json();
+                displayResponse('auth_response', result, response.ok);
+
+                if (response.ok && result.token) {
+                    authToken = result.token;
+                    currentUser = result.user;
+                    document.getElementById('token_display').style.display = 'block';
+                    document.getElementById('user_name').textContent = 
+                        `${result.user.name} (${result.user.faculty_id})`;
+                }
+            } catch (error) {
+                displayResponse('auth_response', { error: error.message }, false);
+            }
+        }
+
+        function checkAuth() {
+            if (!authToken) {
+                alert('⚠️ Please login first!');
+                return false;
+            }
+            return true;
+        }
+
+        async function getAllRooms() {
+            if (!checkAuth()) return;
+
+            try {
+                const response = await fetch(`${API_URL}/rooms`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const result = await response.json();
+                displayResponse('all_rooms_response', result, response.ok);
+            } catch (error) {
+                displayResponse('all_rooms_response', { error: error.message }, false);
+            }
+        }
+
+        async function getAvailableRooms() {
+            if (!checkAuth()) return;
+
+            try {
+                const response = await fetch(`${API_URL}/rooms/available`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const result = await response.json();
+                displayResponse('available_rooms_response', result, response.ok);
+            } catch (error) {
+                displayResponse('available_rooms_response', { error: error.message }, false);
+            }
+        }
+
+        async function checkRoomStatus() {
+            if (!checkAuth()) return;
+
+            const room_number = document.getElementById('check_room_number').value;
+
+            try {
+                const response = await fetch(`${API_URL}/rooms/${room_number}/status`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const result = await response.json();
+                displayResponse('check_status_response', result, response.ok);
+            } catch (error) {
+                displayResponse('check_status_response', { error: error.message }, false);
+            }
+        }
+
+        async function occupyRoom() {
+            if (!checkAuth()) return;
+
+            const data = {
+                room_number: document.getElementById('occupy_room_number').value,
+                end_time: document.getElementById('occupy_end_time').value,
+                purpose: document.getElementById('occupy_purpose').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/rooms/occupy`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}` 
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                displayResponse('occupy_response', result, response.ok);
+            } catch (error) {
+                displayResponse('occupy_response', { error: error.message }, false);
+            }
+        }
+
+        async function releaseRoom() {
+            if (!checkAuth()) return;
+
+            const data = {
+                room_number: document.getElementById('release_room_number').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/rooms/release`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}` 
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                displayResponse('release_response', result, response.ok);
+            } catch (error) {
+                displayResponse('release_response', { error: error.message }, false);
+            }
+        }
+
+        async function extendOccupancy() {
+            if (!checkAuth()) return;
+
+            const data = {
+                room_number: document.getElementById('extend_room_number').value,
+                new_end_time: document.getElementById('extend_end_time').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/rooms/extend`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}` 
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                displayResponse('extend_response', result, response.ok);
+            } catch (error) {
+                displayResponse('extend_response', { error: error.message }, false);
+            }
+        }
+
+        async function getMyBookings() {
+            if (!checkAuth()) return;
+
+            try {
+                const response = await fetch(`${API_URL}/rooms/my-bookings`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const result = await response.json();
+                displayResponse('my_bookings_response', result, response.ok);
+            } catch (error) {
+                displayResponse('my_bookings_response', { error: error.message }, false);
+            }
+        }
+
+        async function getRoomHistory() {
+            if (!checkAuth()) return;
+
+            const room_number = document.getElementById('history_room_number').value;
+
+            try {
+                const response = await fetch(`${API_URL}/rooms/${room_number}/history`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const result = await response.json();
+                displayResponse('history_response', result, response.ok);
+            } catch (error) {
+                displayResponse('history_response', { error: error.message }, false);
+            }
+        }
+    </script>
+</body>
+</html>
